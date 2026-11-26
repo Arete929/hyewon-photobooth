@@ -32,7 +32,7 @@
   function title(lines, date, col1, col2, y0 = 1668) {
     g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = col1; g.font = font(56);
     g.fillText(lines[0], 540, y0); g.fillText(lines[1], 540, y0 + 70);
-    g.fillStyle = col2; g.font = font(40); g.fillText(date, 540, y0 + 162);
+    
   }
   const T = ['2026 혜원여중 전환기', '점심시간 함께 걷기 챌린지'], D = '2026. 11. 27.';
   const rand = (() => { let s = 12345; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
