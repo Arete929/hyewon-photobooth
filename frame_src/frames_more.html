@@ -1,0 +1,100 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>프레임 생성기 (11/27 · 스타일 모음)</title>
+<style>
+  html, body { margin: 0; background: transparent; }
+  canvas { display: block; }
+  @font-face {
+    font-family: 'BithumbGothicOriginal';
+    src: url('https://cdn.jsdelivr.net/gh/Project-Noonnu/2610082345@original/original/Bithumb%20Gothic%20Original.woff2') format('woff2');
+    font-weight: 700; font-style: italic;
+  }
+</style>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+(async () => {
+  const W = 1080, H = 1920, c = document.getElementById('c'), g = c.getContext('2d');
+  const WX = [63, 552], WY = [77, 789], WW = 466, WH = 690, R = 40;   // 사진 칸 (모든 스타일 공통)
+  const STYLE = (location.hash || '#film').slice(1);
+  const FONT = "italic 700 %Spx 'BithumbGothicOriginal', 'Malgun Gothic', sans-serif";
+  const font = (px) => FONT.replace('%S', px);
+  try { await document.fonts.load("italic 700 54px 'BithumbGothicOriginal'"); } catch (e) {}
+  const logo = await new Promise((r) => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = 'logo.png'; });
+
+  function rr(x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+  function windows() { g.globalCompositeOperation = 'destination-out'; g.fillStyle = '#000'; WX.forEach((x) => WY.forEach((y) => { rr(x, y, WW, WH, R); g.fill(); })); g.globalCompositeOperation = 'source-over'; }
+  function borders(outer, ow, inner, iw) {
+    WX.forEach((x) => WY.forEach((y) => {
+      g.lineWidth = ow; g.strokeStyle = outer; rr(x - 2, y - 2, WW + 4, WH + 4, R + 2); g.stroke();
+      if (inner) { g.lineWidth = iw; g.strokeStyle = inner; rr(x + 5, y + 5, WW - 10, WH - 10, R - 5); g.stroke(); }
+    }));
+  }
+  function title(lines, date, col1, col2, y0 = 1668) {
+    g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = col1; g.font = font(56);
+    g.fillText(lines[0], 540, y0); g.fillText(lines[1], 540, y0 + 70);
+    g.fillStyle = col2; g.font = font(40); g.fillText(date, 540, y0 + 162);
+  }
+  const T = ['2026 혜원여중 전환기', '점심시간 함께 걷기 챌린지'], D = '2026. 11. 27.';
+  const rand = (() => { let s = 12345; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
+
+  if (STYLE === 'film') {
+    // ── 흑백 필름 + 노랑 포인트 ──
+    const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#1b1b1d'); bg.addColorStop(1, '#0c0c0d'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+    // 필름 구멍: 위·아래 줄, 좌·우 줄
+    g.fillStyle = '#3a3a3d';
+    for (let x = 14; x < W; x += 54) { rr(x, 20, 32, 36, 8); g.fill(); rr(x, 1864, 32, 36, 8); g.fill(); }
+    for (let y = 80; y < 1500; y += 64) { rr(14, y, 30, 38, 8); g.fill(); rr(1036, y, 30, 38, 8); g.fill(); }
+    // 아래 검은 띠 + 노랑 선
+    g.fillStyle = '#f5c518'; g.fillRect(0, 1530, W, 8);
+    g.fillStyle = '#242426'; g.fillRect(0, 1538, W, 320);
+    if (logo) { g.globalAlpha = .16; g.drawImage(logo, 760, 1580, 280, 280 * logo.height / logo.width); g.globalAlpha = 1; }
+    title(T, D, '#ffffff', '#f5c518', 1630);
+    g.fillStyle = '#9a9a9d'; g.font = font(22); g.textAlign = 'left'; g.fillText('HYEWON FILM  ·  PHOTOBOOTH', 70, 1840);
+    windows();
+    borders('#f5c518', 8, null, 0);
+    g.strokeStyle = '#f5c518'; g.lineWidth = 6; g.setLineDash([22, 14]); g.beginPath(); g.moveTo(540, 240); g.lineTo(540, 1330); g.stroke(); g.setLineDash([]);
+  }
+
+  if (STYLE === 'pastel') {
+    // ── 파스텔 하늘 (민트 → 핑크) ──
+    const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#bdeee5'); bg.addColorStop(.55, '#dff5e8'); bg.addColorStop(1, '#ffd8e6'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+    function cloud(x, y, s, a) { g.save(); g.globalAlpha = a; g.fillStyle = '#fff'; [[0, 0, 40], [38, -18, 48], [86, -4, 42], [118, 10, 30], [-30, 12, 30]].forEach((p) => { g.beginPath(); g.arc(x + p[0] * s, y + p[1] * s, p[2] * s, 0, 6.283); g.fill(); }); g.fillRect(x - 40 * s, y + 10 * s, 180 * s, 32 * s); g.restore(); }
+    [[40, 36, .7, .95], [330, 30, .55, .9], [700, 40, .65, .95], [900, 26, .5, .9], [20, 540, .6, .9], [960, 700, .55, .9], [30, 1000, .6, .9], [950, 1180, .6, .9], [20, 1350, .5, .9]].forEach((p) => cloud(...p));
+    const COL = ['#ff9ec4', '#ffd36e', '#8fd3ff', '#b79cff', '#7be0b5'];
+    for (let i = 0; i < 70; i++) { g.fillStyle = COL[i % 5]; g.globalAlpha = .75; g.beginPath(); g.arc(rand() * W, rand() * 1500, 4 + rand() * 7, 0, 6.283); g.fill(); }
+    g.globalAlpha = 1;
+    // 아래 하얀 물결 띠
+    g.fillStyle = '#fff'; g.beginPath(); g.moveTo(0, 1600);
+    for (let x = 0; x <= W; x += 10) g.lineTo(x, 1580 + Math.sin(x / 85) * 26); g.lineTo(W, H); g.lineTo(0, H); g.closePath(); g.fill();
+    g.fillStyle = '#ffe9f1'; g.beginPath(); g.moveTo(0, 1650);
+    for (let x = 0; x <= W; x += 10) g.lineTo(x, 1640 + Math.sin(x / 85 + 1) * 22); g.lineTo(W, H); g.lineTo(0, H); g.closePath(); g.fill();
+    if (logo) { g.globalAlpha = .18; g.drawImage(logo, 740, 1650, 300, 300 * logo.height / logo.width); g.globalAlpha = 1; }
+    title(T, D, '#2b4a8c', '#e0508a', 1690);
+    windows();   // 그림자는 칸을 뚫은 뒤 테두리에만 준다
+    g.shadowColor = 'rgba(80,120,150,.35)'; g.shadowBlur = 24; g.shadowOffsetY = 8;
+    borders('#ffffff', 16, '#ff9ec4', 4); g.shadowBlur = 0; g.shadowOffsetY = 0; g.shadowColor = 'transparent';
+    g.strokeStyle = '#ffffff'; g.lineWidth = 8; g.setLineDash([2, 18]); g.lineCap = 'round'; g.beginPath(); g.moveTo(540, 240); g.lineTo(540, 1330); g.stroke(); g.setLineDash([]);
+  }
+
+  if (STYLE === 'winter') {
+    // ── 초겨울 밤 (네이비 + 눈) ──
+    const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#0d1a3f'); bg.addColorStop(.6, '#1c3570'); bg.addColorStop(1, '#2c4c93'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+    for (let i = 0; i < 160; i++) { g.fillStyle = '#fff'; g.globalAlpha = .25 + rand() * .65; g.beginPath(); g.arc(rand() * W, rand() * 1550, 1.5 + rand() * 4.5, 0, 6.283); g.fill(); }
+    g.globalAlpha = 1;
+    function spark(x, y, s, col) { g.save(); g.translate(x, y); g.scale(s, s); g.fillStyle = col; g.beginPath(); g.moveTo(0, -22); g.quadraticCurveTo(3, -3, 22, 0); g.quadraticCurveTo(3, 3, 0, 22); g.quadraticCurveTo(-3, 3, -22, 0); g.quadraticCurveTo(-3, -3, 0, -22); g.fill(); g.restore(); }
+    [[40, 40, 1.1], [300, 36, .8], [560, 40, .9], [800, 34, .8], [1040, 44, 1.1], [30, 560, 1], [1052, 480, 1.1], [34, 1160, 1.1], [1050, 1250, 1], [540, 783, .8]].forEach((p) => spark(p[0], p[1], p[2], '#ffd86b'));
+    // 눈 쌓인 언덕 + 전나무
+    g.fillStyle = '#eaf2ff'; g.beginPath(); g.moveTo(0, 1620); g.quadraticCurveTo(300, 1520, 620, 1590); g.quadraticCurveTo(870, 1640, 1080, 1560); g.lineTo(1080, H); g.lineTo(0, H); g.closePath(); g.fill();
+    g.fillStyle = '#d3e2fa'; g.beginPath(); g.moveTo(0, 1700); g.quadraticCurveTo(360, 1640, 700, 1690); g.quadraticCurveTo(920, 1720, 1080, 1670); g.lineTo(1080, H); g.lineTo(0, H); g.closePath(); g.fill();
+    function tree(x, y, s) { g.save(); g.translate(x, y); g.scale(s, s); g.fillStyle = '#16452f'; [[0, -90, 34, 0], [0, -60, 46, 0], [0, -26, 58, 0]].forEach((t) => { g.beginPath(); g.moveTo(t[0], t[1] - 34); g.lineTo(t[0] + t[2], t[1] + 18); g.lineTo(t[0] - t[2], t[1] + 18); g.closePath(); g.fill(); }); g.fillStyle = '#5b3a29'; g.fillRect(-8, 8, 16, 24); g.fillStyle = '#fff'; g.globalAlpha = .85; g.beginPath(); g.moveTo(0, -124); g.lineTo(16, -96); g.lineTo(-16, -96); g.closePath(); g.fill(); g.restore(); }
+    tree(90, 1620, 1.0); tree(170, 1600, .72); tree(990, 1610, 1.0); tree(910, 1596, .7);
+    if (logo) { g.globalAlpha = .16; g.drawImage(logo, 700, 1660, 300, 300 * logo.height / logo.width); g.globalAlpha = 1; }
+    title(T, D, '#1c2f63', '#c0392b', 1690);
+    windows();
+    g.shadowColor = 'rgba(190,215,255,.9)'; g.shadowBlur = 22;
+    borders('#f4f8ff', 10, null, 0); g.shadowBlur = 0; g.shadowColor = 'transparent';
+    g.strokeStyle = '#ffd86b'; g.lineWidth = 6; g.setLineDash([2, 16]); g.lineCap = 'round'; g.beginPath(); g.moveTo(540, 240); g.lineTo(540, 1330); g.stroke(); g.setLineDash([]);
+  }
+  document.title = 'READY';
+})();
+</script>
