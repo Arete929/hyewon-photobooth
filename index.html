@@ -300,7 +300,7 @@
   const HW_GREEN = '#11803f', HW_RED = '#d3202c';
 
   // 버전 바닥글: 제목은 머리글 제목을 따라온다
-  const APP_VER = 'v2.2.0', APP_DEPLOYED = '2026-12-02 12:26 (KST)';
+  const APP_VER = 'v2.2.0', APP_DEPLOYED = '2026-12-03 08:34 (KST)';
   const ht = $('hdrTitle');
   const footTitle = () => (ht.lastChild && ht.lastChild.textContent.trim()) || document.title;
   const paintFoot = () => { $('ftLine').textContent = `${footTitle()} · ${APP_VER} · 배포 ${APP_DEPLOYED}`; };
@@ -1027,7 +1027,7 @@
   } else {
     render();
     // ── 이용 시간 잠금 ── 학생 기기 시계가 아니라 서버 응답 시각(Date 헤더)으로 판단한다
-    let OPEN_WINDOWS = [], loaded = false;   // 시간표는 schedule.json (KST) 에서 읽는다 — 못 읽으면 닫아 둔다
+    let OPEN_WINDOWS = [], loaded = false, DAILY = false;   // 시간표는 schedule.json (KST) 에서 읽는다 — 못 읽으면 닫아 둔다
     let clockOff = 0, wasOpen = null;
     const kstNow = () => new Date(Date.now() + clockOff + 9 * 3600e3);
     const hhmm = d => String(d.getUTCHours()).padStart(2, '0') + ':' + String(d.getUTCMinutes()).padStart(2, '0');
@@ -1049,7 +1049,7 @@
       const el = $('period'), n = kstNow(), key = ymd(n) + hhmm(n);
       const rest = OPEN_WINDOWS.filter((w) => w.date + w.to > key).sort((a, b) => (a.date + a.to).localeCompare(b.date + b.to));
       if (!loaded || !rest.length) { el.hidden = true; return; }
-      const last = rest[rest.length - 1], cur = rest.find((w) => w.date + w.from <= key);
+      const last = DAILY ? rest[0] : rest[rest.length - 1], cur = rest.find((w) => w.date + w.from <= key);
       let t = `⏰ 이용 기한: ${dayKo(last.date)} ${last.to}까지`;
       if (cur && cur !== last && cur.to !== '23:59') t += ` (지금은 ${cur.to}까지)`;
       el.textContent = t; el.hidden = false;
@@ -1067,7 +1067,10 @@
       try {
         const r = await fetch('schedule.json?t=' + Date.now(), { cache: 'no-store' });
         const sd = new Date(r.headers.get('Date')); if (!isNaN(sd)) clockOff = sd - Date.now();
-        const j = await r.json(); OPEN_WINDOWS = Array.isArray(j.open) ? j.open : []; loaded = true;
+        const j = await r.json(); OPEN_WINDOWS = Array.isArray(j.open) ? j.open.slice() : []; loaded = true;
+        // "daily": 날마다 같은 시간에 열기 — 링크는 그대로, 이용 기한은 오늘 날짜만 보인다
+        DAILY = !!(j.daily && j.daily.from && j.daily.to);
+        if (DAILY) for (let k = 0; k < 2; k++) OPEN_WINDOWS.push({ date: ymd(new Date(kstNow().getTime() + k * 864e5)), from: j.daily.from, to: j.daily.to });
       } catch (e) { loaded = false; OPEN_WINDOWS = []; }
     };
     (async () => {
