@@ -1,0 +1,384 @@
+<!-- 파일명: teacher.html | @version 3.0.0 -->
+<!-- 혜원 네 컷 — 교사용 «네 컷 인쇄 현황». 비밀번호로 들어와 인쇄 현황·용지·한 장 더 허용·설정·사진 지우기를 한다. -->
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>네 컷 인쇄 현황</title>
+<style>
+  @font-face {
+    font-family: 'BithumbGothicOriginal';
+    src: url('https://cdn.jsdelivr.net/gh/Project-Noonnu/2610082345@original/original/Bithumb%20Gothic%20Original.woff2') format('woff2');
+    font-weight: 700; font-style: italic; font-display: swap;
+  }
+  :root { --bg: #f6f2e8; --ink: #152f52; --sub: #5f6b80; --navy: #152f52; --gold: #9d6c29; --goldbg: #f6ead2; --line: #dcd3bf; --warn: #b6342b; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: Pretendard, -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif; font-size: 16px; line-height: 1.5; }
+  button, input { font-family: inherit; color: inherit; }
+  button { cursor: pointer; }
+  [hidden] { display: none !important; }
+  .tf { font-family: 'BithumbGothicOriginal', Pretendard, sans-serif; font-style: italic; font-weight: 700; }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 16px 20px 28px; }
+  header { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  header img { height: 46px; width: auto; }
+  header .tt { margin-right: auto; line-height: 1.25; }
+  header .tt small { display: block; font-size: 14px; font-weight: 600; color: var(--gold); }
+  header .tt b { font-size: 26px; }
+  .ver { background: var(--goldbg); color: var(--gold); border-radius: 999px; padding: 3px 11px; font-size: 13px; font-weight: 700; }
+  .zoom, .seg { display: flex; align-items: center; border: 1px solid var(--line); border-radius: 8px; background: #fff; overflow: hidden; }
+  .zoom button { border: 0; background: none; width: 34px; height: 36px; font-size: 18px; font-weight: 700; }
+  .zoom .now { width: 50px; font-size: 13px; border-left: 1px solid var(--line); border-right: 1px solid var(--line); }
+  .seg { border-color: var(--navy); }
+  .seg button { border: 0; background: none; padding: 8px 14px; font-size: 15px; font-weight: 700; }
+  .seg button.on { background: var(--navy); color: #fff; }
+  .seg button.on.stop { background: var(--warn); }
+  .btn { padding: 9px 16px; border-radius: 8px; border: 1.5px solid var(--navy); background: #fff; font-size: 15px; font-weight: 700; }
+  .btn.pri { background: var(--navy); color: #fff; }
+  .btn.quiet { border-color: var(--line); font-weight: 600; }
+  .btn.danger { border-color: var(--warn); color: var(--warn); }
+  .btn:disabled { opacity: .45; }
+  .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 16px 0 12px; }
+  .tile { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; }
+  .tile small { font-size: 14px; font-weight: 600; color: var(--sub); }
+  .tile b { display: block; font-size: 30px; line-height: 1.25; }
+  .tile b span { font-size: 15px; font-weight: 600; color: var(--sub); }
+  .tile.warn b { color: var(--warn); }
+  .cols { display: grid; grid-template-columns: minmax(300px, 380px) 1fr; gap: 12px; align-items: start; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin-bottom: 12px; min-width: 0; }
+  .card h4 { margin: 0 0 10px; font-size: 17px; }
+  .card h4 span { font-weight: 500; color: var(--sub); font-size: 14px; margin-left: 6px; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .meter { margin-bottom: 10px; }
+  .meter .t { display: flex; justify-content: space-between; font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+  .meter .b { height: 12px; background: #ece6d6; border-radius: 6px; overflow: hidden; }
+  .meter .b i { display: block; height: 100%; background: var(--navy); }
+  .meter.low .b i { background: var(--warn); }
+  .meter.low .t span { color: var(--warn); }
+  .stamp { font-size: 13px; color: var(--sub); margin: 8px 0 0; min-height: 1.3em; }
+  .hint { font-size: 14px; color: var(--sub); margin: 8px 0 0; }
+  .find { display: flex; gap: 8px; }
+  .inp { flex: 1; min-width: 0; font-size: 16px; font-weight: 600; padding: 9px 12px; border: 1.5px solid var(--line); border-radius: 8px; background: #fff; }
+  .inp:focus { outline: none; border-color: var(--navy); }
+  .res { margin-top: 10px; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+  .res p { margin: 2px 0 8px; font-size: 14px; color: var(--sub); }
+  .tblw { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: 15px; }
+  th { text-align: left; font-size: 13px; color: var(--sub); font-weight: 600; padding: 6px 8px; border-bottom: 1.5px solid var(--line); white-space: nowrap; }
+  td { padding: 8px; border-bottom: 1px solid #eee7d7; white-space: nowrap; }
+  td.num { font-variant-numeric: tabular-nums; }
+  .tag { display: inline-block; border-radius: 6px; padding: 1px 8px; font-size: 13px; font-weight: 700; background: #eef0f4; color: var(--sub); }
+  .tag.g { background: var(--goldbg); color: var(--gold); }
+  .tag.r { background: #f8e3e0; color: var(--warn); }
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; }
+  .chips button { border: 1.5px solid var(--line); background: #fff; border-radius: 8px; padding: 7px 12px; font-size: 14px; font-weight: 700; }
+  .chips button.on { background: var(--navy); border-color: var(--navy); color: #fff; }
+  .names { margin: 10px 0 0; font-size: 15px; line-height: 1.8; }
+  .set { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; align-items: end; }
+  .set label { display: block; font-size: 14px; font-weight: 700; }
+  .set label small { display: block; font-weight: 500; color: var(--sub); font-size: 13px; }
+  .set .inp { display: block; width: 100%; margin-top: 4px; }
+  .set .wide { grid-column: 1 / -1; }
+  footer { font-size: 13px; color: var(--sub); line-height: 1.6; text-align: center; margin-top: 18px; }
+  #lock { min-height: 70vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; }
+  #gDlg { position: fixed; inset: 0; z-index: 300; background: rgba(15, 25, 45, .5); display: flex; align-items: center; justify-content: center; padding: 20px; }
+  #gDlg .box { background: #fff; border-radius: 12px; padding: 20px 18px 16px; max-width: 420px; width: 100%; font-size: 16px; max-height: 90vh; overflow: auto; }
+  #gDlg .box.wide { max-width: 760px; }
+  #gDlg .m { white-space: pre-line; font-weight: 600; }
+  #gDlg .inp { display: block; width: 100%; margin-top: 12px; }
+  #gDlg .rowb { display: flex; gap: 8px; margin-top: 16px; }
+  #gDlg .rowb .btn { flex: 1; }
+  .pics { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-top: 12px; }
+  .pics div { border: 1px solid var(--line); border-radius: 8px; padding: 6px; font-size: 13px; color: var(--sub); text-align: center; }
+  .pics img { width: 100%; display: block; background: #efeadd; min-height: 120px; }
+  #gToast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); z-index: 310; background: var(--navy); color: #fff; border-radius: 10px; padding: 10px 16px; font-size: 15px; font-weight: 600; max-width: 90vw; }
+  @media (max-width: 900px) { .cols { grid-template-columns: 1fr; } .tiles { grid-template-columns: repeat(2, 1fr); } .hide-n { display: none; } }
+  @media (max-width: 480px) { .wrap { padding: 12px 12px 24px; } header .tt b { font-size: 22px; } .tile b { font-size: 25px; } }
+  #printArea { display: none; }
+  @page { size: 100mm 148mm; margin: 0; }
+  @media print {
+    body { background: #fff; }
+    #app, #gDlg, #gToast { display: none !important; }
+    #printArea { display: block; }
+    .pg { width: 100mm; height: 148mm; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+    .pg img { width: calc(100mm * var(--fit, 1)); height: calc(148mm * var(--fit, 1)); display: block; }
+  }
+</style>
+</head>
+<body>
+<div id="app"><div class="wrap">
+  <header>
+    <img id="logo" alt="혜원여자중학교 교표">
+    <div class="tt"><small id="evTitle">교사용</small><b class="tf" id="hdrTitle">네 컷 인쇄 현황</b></div>
+    <span class="ver" id="verPill"></span>
+    <div class="zoom"><button type="button" data-z="-1" aria-label="작게">−</button><button type="button" class="now" data-z="0" aria-label="100%로">100%</button><button type="button" data-z="1" aria-label="크게">+</button></div>
+    <div class="seg" id="openSeg" hidden><button type="button" data-o="1">인쇄 받는 중</button><button type="button" data-o="0" class="stop">잠깐 멈춤</button></div>
+  </header>
+
+  <div id="lock">
+    <p id="lockMsg" style="font-weight:600">확인하고 있어요…</p>
+    <button class="btn pri" id="lockBtn" type="button" hidden>비밀번호 넣기</button>
+  </div>
+
+  <div id="main" hidden>
+    <div class="tiles">
+      <div class="tile"><small>뽑은 사진</small><b id="tPrinted"></b></div>
+      <div class="tile"><small>다 뽑은 학생</small><b id="tDone"></b></div>
+      <div class="tile"><small>사진은 올렸고 아직 안 뽑음</small><b id="tWait"></b></div>
+      <div class="tile" id="tPaperBox"><small>남은 용지</small><b id="tPaper"></b></div>
+    </div>
+    <div class="cols">
+      <div>
+        <div class="card"><h4>용지와 리본</h4>
+          <div class="meter" id="mPaper"><div class="t"><b>용지</b><span></span></div><div class="b"><i></i></div></div>
+          <div class="meter" id="mRibbon"><div class="t"><b>리본</b><span></span></div><div class="b"><i></i></div></div>
+          <div class="row"><button class="btn" id="bPaper" type="button">용지 채웠어요</button><button class="btn" id="bRibbon" type="button">리본 바꿨어요</button><button class="btn quiet" id="bTest" type="button">시험 인쇄</button></div>
+          <p class="stamp" id="sPaper"></p>
+          <p class="hint">용지를 채우거나 리본을 갈 때마다 눌러 주세요. 그때부터 다시 셉니다. «시험 인쇄»는 이 기기에서 빈 프레임 한 장을 뽑아 크기를 봅니다.</p>
+        </div>
+        <div class="card"><h4>학번으로 찾기</h4>
+          <div class="find"><input class="inp" id="fSid" inputmode="numeric" maxlength="4" placeholder="학번 네 자리" aria-label="학번"><button class="btn pri" id="fGo" type="button">찾기</button></div>
+          <div class="res" id="fRes" hidden></div>
+          <p class="hint">사진이 잘못 나왔을 때 «1장 더 허용»을 누르면 그 학생이 한 장 더 뽑을 수 있어요.</p>
+        </div>
+      </div>
+      <div>
+        <div class="card"><h4>방금 뽑은 학생<span id="atTxt"></span></h4>
+          <div class="tblw"><table><thead><tr><th>시각</th><th>학번</th><th>이름</th><th>이번에</th><th>모두</th><th class="hide-n">어디서 고름</th><th></th></tr></thead><tbody id="rBody"></tbody></table></div>
+          <h4 style="margin:18px 0 8px">사진은 올렸고 아직 안 뽑은 학생<span>반을 누르면 이름이 나와요</span></h4>
+          <div class="chips" id="cChips"></div>
+          <p class="names" id="cNames"></p>
+          <div class="row" style="margin-top:14px"><button class="btn quiet" id="bCsv" type="button">인쇄 기록 내려받기 (CSV)</button><button class="btn quiet" id="bReload" type="button">새로 고침</button></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card"><h4>설정</h4>
+      <div class="set">
+        <label class="wide">사진 창고 주소<small>학교 계정 «혜원핏 사진 창고» 웹 앱 주소(…/exec)</small><input class="inp" id="cUrl" autocomplete="off" spellcheck="false"></label>
+        <label class="wide">사진 창고 열쇠<small id="cKeyHint">비워 두면 지금 열쇠를 그대로 씁니다</small><input class="inp" id="cKey" type="password" autocomplete="new-password"></label>
+        <label>한 사람이 뽑는 장수<input class="inp" id="cQuota" type="number" min="1" max="10"></label>
+        <label>올릴 수 있는 사진 수<input class="inp" id="cMax" type="number" min="1" max="8"></label>
+        <label>3학년 학생 수<small>«다 뽑은 학생 몇 / 몇 명»에 씁니다</small><input class="inp" id="cTotal" type="number" min="0" max="2000"></label>
+        <label>사진을 모두 지우는 날<small>이 날 새벽 3시에 자동으로 지웁니다</small><input class="inp" id="cDel" type="date"></label>
+        <label>인쇄 크기 (%)<small>가장자리가 잘리면 줄이고, 흰 테가 생기면 키웁니다 (80~110)</small><input class="inp" id="cFit" type="number" min="80" max="110"></label>
+        <label>용지 한 번에 넣는 장수<input class="inp" id="cPaper" type="number" min="1" max="200"></label>
+        <label>리본 한 개 장수<input class="inp" id="cRibbon" type="number" min="1" max="500"></label>
+      </div>
+      <div class="row" style="margin-top:14px"><button class="btn pri" id="bSave" type="button">설정 저장</button></div>
+      <p class="stamp" id="sCfg"></p>
+    </div>
+
+    <div class="card"><h4>올린 사진 지우기</h4>
+      <p class="hint" style="margin-top:0" id="delTxt"></p>
+      <div class="row" style="margin-top:10px"><button class="btn danger" id="bPurge" type="button">올린 사진 모두 지우기</button><button class="btn quiet" id="bOut" type="button">나가기</button></div>
+      <p class="stamp" id="sPurge"></p>
+    </div>
+  </div>
+
+  <footer><div id="ftLine"></div><div>ⓒKIMJINHO</div></footer>
+</div></div>
+<div id="printArea"></div>
+
+<script>
+(() => {
+  const APP_VER = 'v3.0.0', APP_DEPLOYED = '2026-12-03 08:34 (KST)';
+  const $ = (id) => document.getElementById(id);
+  const QS = new URLSearchParams(location.search), LOCALHOST = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  const T = { api: '', pw: '', st: null, cls: '', grad: {}, timer: 0, dirty: false };
+
+  $('verPill').textContent = APP_VER; $('logo').src = 'frame_src/logo.png';
+  const paintFoot = () => { $('ftLine').textContent = `${$('hdrTitle').textContent.trim() || document.title} · ${APP_VER} · 배포 ${APP_DEPLOYED}`; };
+  paintFoot(); new MutationObserver(paintFoot).observe($('hdrTitle'), { childList: true, characterData: true, subtree: true });
+
+  { const ZS = [70, 80, 90, 100, 110, 125, 140, 160]; let z = 100;
+    try { z = Number(localStorage.getItem('fourcut.teacher.zoom')) || 100; } catch (e) { /* 저장소를 못 쓰는 경우 */ }
+    if (!ZS.includes(z)) z = 100;
+    const ap = () => { $('app').style.zoom = z / 100; document.querySelector('.zoom .now').textContent = z + '%'; try { localStorage.setItem('fourcut.teacher.zoom', String(z)); } catch (e) { /* 저장소를 못 쓰는 경우 */ } };
+    document.querySelectorAll('.zoom button').forEach((b) => { b.onclick = () => { const d = Number(b.dataset.z), i = ZS.indexOf(z); if (d === 0) z = 100; else if (ZS[i + d]) z = ZS[i + d]; ap(); }; });
+    ap(); }
+
+  // ---------- 화면 안 대화상자 · 토스트 ----------
+  function uiDialog(o) {
+    return new Promise((res) => {
+      const d = document.createElement('div'); d.id = 'gDlg';
+      d.innerHTML = `<div class="box${o.wide ? ' wide' : ''}" role="dialog" aria-modal="true"><div class="m"></div><div class="x"></div><div class="rowb"></div></div>`;
+      d.querySelector('.m').textContent = o.msg || '';
+      let inp = null;
+      if (o.input) { inp = document.createElement('input'); inp.className = 'inp'; inp.type = o.input; inp.value = o.value || ''; inp.autocomplete = 'off'; if (o.placeholder) inp.placeholder = o.placeholder; d.querySelector('.x').appendChild(inp); }
+      if (o.body) d.querySelector('.x').appendChild(o.body);
+      const row = d.querySelector('.rowb');
+      const done = (v) => { document.removeEventListener('keydown', key); d.remove(); res(v); };
+      const key = (e) => { if (e.key === 'Escape') done(o.cancel === false ? true : null); if (e.key === 'Enter') done(inp ? inp.value : true); };
+      if (o.cancel !== false) { const no = document.createElement('button'); no.type = 'button'; no.className = 'btn quiet'; no.textContent = '취소'; no.onclick = () => done(null); row.appendChild(no); }
+      const yes = document.createElement('button'); yes.type = 'button'; yes.className = 'btn ' + (o.danger ? 'danger' : 'pri'); yes.textContent = o.ok || '확인'; yes.onclick = () => done(inp ? inp.value : true); row.appendChild(yes);
+      document.addEventListener('keydown', key); document.body.appendChild(d); (inp || yes).focus();
+    });
+  }
+  const uiAlert = (msg) => uiDialog({ msg, cancel: false });
+  const uiConfirm = (msg, ok, danger) => uiDialog({ msg, ok, danger });
+  const uiPrompt = (msg, o) => uiDialog(Object.assign({ msg, input: 'text' }, o));
+  let toastT = 0;
+  function toast(msg) {
+    let t = $('gToast'); if (!t) { t = document.createElement('div'); t.id = 'gToast'; document.body.appendChild(t); }
+    t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 2600);
+  }
+
+  async function api(q) {
+    q.pw = T.pw;
+    try {
+      const r = await fetch(T.api, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(q) });
+      return await r.json();
+    } catch (e) { return { ok: false, msg: '연결이 안 돼요. 인터넷을 확인하고 다시 해 주세요.' }; }
+  }
+
+  // ---------- 그리기 ----------
+  const hm = (at) => String(at || '').slice(11, 16);
+  const waiting = (s) => s.up > 0 && s.pr < 1;
+  function meter(el, used, size, at, label) {
+    const left = Math.max(0, size - used), low = left <= Math.max(2, Math.round(size * .17));
+    el.classList.toggle('low', low);
+    el.querySelector('.t span').textContent = `남은 ${left} / ${size}장`;
+    el.querySelector('.b i').style.width = Math.round(left / size * 100) + '%';
+    return { left, low, txt: at ? `${label} · ${at}` : '' };
+  }
+  function paint() {
+    const st = T.st, c = st.cfg, ss = st.students;
+    $('main').hidden = false; $('lock').hidden = true; $('openSeg').hidden = false;
+    document.querySelectorAll('#openSeg button').forEach((b) => { b.classList.toggle('on', (b.dataset.o === '1') === c.open); });
+    const done = ss.filter((s) => s.pr >= s.quota).length, wait = ss.filter(waiting).length, goal = c.total ? c.total * c.quota : 0;
+    $('tPrinted').innerHTML = `${st.printed} <span>${goal ? '/ ' + goal + '장' : '장'}</span>`;
+    $('tDone').innerHTML = `${done} <span>${c.total ? '/ ' + c.total + '명' : '명'}</span>`;
+    $('tWait').innerHTML = `${wait} <span>명</span>`;
+    const p = meter($('mPaper'), st.paper.used, c.paperSize, st.paper.at, '용지 채움'), r = meter($('mRibbon'), st.ribbon.used, c.ribbonSize, st.ribbon.at, '리본 바꿈');
+    $('tPaper').innerHTML = `${p.left} <span>/ ${c.paperSize}장${p.low ? ' · 곧 채워 주세요' : ''}</span>`;
+    $('tPaperBox').classList.toggle('warn', p.low);
+    $('sPaper').textContent = [p.txt, r.txt].filter(Boolean).join('  ·  ');
+    $('atTxt').textContent = `${hm(st.at)} 기준 · 15초마다 새로 고침`;
+    const body = $('rBody'); body.innerHTML = '';
+    if (!st.recent.length) { const tr = body.insertRow(); const td = tr.insertCell(); td.colSpan = 7; td.textContent = '아직 뽑은 학생이 없어요.'; td.style.color = 'var(--sub)'; }
+    st.recent.forEach((x) => {
+      const tr = body.insertRow();
+      const cell = (t, cls) => { const td = tr.insertCell(); td.textContent = t; if (cls) td.className = cls; return td; };
+      cell(hm(x.at), 'num'); cell(x.sid, 'num'); cell(x.name); cell(x.n + '장', 'num'); cell(`${x.pr} / ${x.quota}`, 'num');
+      cell(x.pf === 'phone' ? '폰에서 미리' : '태블릿', 'hide-n');
+      const td = tr.insertCell(), b = document.createElement('button'); b.type = 'button'; b.className = 'btn quiet'; b.style.padding = '4px 10px'; b.textContent = '1장 더 허용'; b.onclick = () => allow(x.sid, x.name); td.appendChild(b);
+    });
+    const by = {}; ss.filter(waiting).forEach((s) => { (by[s.cls || '반 모름'] = by[s.cls || '반 모름'] || []).push(s); });
+    const keys = Object.keys(by).sort(), chips = $('cChips'); chips.innerHTML = '';
+    if (!keys.includes(T.cls)) T.cls = '';
+    if (!keys.length) { chips.textContent = '없어요.'; chips.style.color = 'var(--sub)'; } else chips.style.color = '';
+    keys.forEach((k) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = `${k} · ${by[k].length}명`; b.className = k === T.cls ? 'on' : ''; b.onclick = () => { T.cls = T.cls === k ? '' : k; paint(); }; chips.appendChild(b); });
+    $('cNames').textContent = T.cls ? by[T.cls].sort((a, b) => a.sid.localeCompare(b.sid)).map((s) => `${s.sid} ${s.name}`).join(' · ') : '';
+    if (!T.dirty) {
+      $('cUrl').value = c.relayUrl || ''; $('cKey').value = ''; $('cQuota').value = c.quota; $('cMax').value = c.maxPhotos; $('cTotal').value = c.total; $('cDel').value = c.deleteOn; $('cFit').value = c.fit; $('cPaper').value = c.paperSize; $('cRibbon').value = c.ribbonSize;
+      $('cKeyHint').textContent = c.relayKeySet ? '넣어 둔 열쇠가 있어요. 비워 두면 그대로 씁니다' : '아직 열쇠가 없어요. 넣어 주세요';
+      if (!$('sCfg').dataset.now) $('sCfg').textContent = c.savedAt ? '마지막 저장 · ' + c.savedAt : '';
+    }
+    document.documentElement.style.setProperty('--fit', String(c.fit / 100));
+    $('delTxt').textContent = `올린 사진은 ${c.deleteOn} 새벽 3시에 자동으로 지워집니다${st.autoDelete ? '' : ' (자동 지우기 예약이 아직 없어요. 설정을 한 번 저장하면 예약됩니다)'}. 지금 바로 지울 수도 있어요. 누가 몇 장 뽑았는지 기록은 남습니다.`;
+    paintFound();
+  }
+  function paintFound() {
+    const sid = $('fSid').value.trim(), box = $('fRes');
+    if (!/^\d{4}$/.test(sid) || !box.dataset.sid) { box.hidden = true; return; }
+    const s = T.st.students.find((x) => x.sid === box.dataset.sid);
+    box.hidden = false; box.innerHTML = '';
+    if (!s) { box.textContent = `${box.dataset.sid} — 아직 들어온 적이 없는 학번이에요.`; return; }
+    const b = document.createElement('b'); b.textContent = `${s.sid} ${s.name}`;
+    const p = document.createElement('p'); p.textContent = `올린 사진 ${s.up}장 · 인쇄 ${s.pr} / ${s.quota}장${s.last ? ' · ' + hm(s.last) + ' 뽑음' : ''}`;
+    const row = document.createElement('div'); row.className = 'row';
+    const b1 = document.createElement('button'); b1.type = 'button'; b1.className = 'btn'; b1.textContent = '1장 더 허용'; b1.onclick = () => allow(s.sid, s.name);
+    const b2 = document.createElement('button'); b2.type = 'button'; b2.className = 'btn quiet'; b2.textContent = '올린 사진 보기'; b2.disabled = !s.up; b2.onclick = () => photos(s);
+    row.append(b1, b2); box.append(b, p, row);
+  }
+  $('fGo').onclick = () => { const v = $('fSid').value.trim(); if (!/^\d{4}$/.test(v)) { toast('학번 네 자리를 넣어 주세요.'); return; } $('fRes').dataset.sid = v; paintFound(); };
+  $('fSid').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('fGo').click(); });
+
+  function take(r, okMsg) {
+    if (!r.ok) { if (/비밀번호/.test(r.msg || '')) { lock(r.msg); return false; } uiAlert(r.msg || '실패했어요.'); return false; }
+    T.st = r; paint(); if (okMsg || r.msg) toast(okMsg || r.msg); return true;
+  }
+  async function allow(sid, name) {
+    if (!(await uiConfirm(`${sid} ${name} 학생이 한 장 더 뽑을 수 있게 할까요?`, '1장 더 허용'))) return;
+    take(await api({ op: 't_allow', sid }));
+  }
+  async function photos(s) {
+    const r = await api({ op: 't_photos', sid: s.sid });
+    if (!r.ok) { uiAlert(r.msg); return; }
+    const box = document.createElement('div'); box.className = 'pics';
+    r.photos.forEach((p) => { const d = document.createElement('div'), im = document.createElement('img'); im.alt = '올린 네 컷'; d.append(im, document.createTextNode(String(p.at).slice(5, 16))); box.appendChild(d);
+      api({ op: 't_photo', id: p.id, size: 'thumb' }).then((x) => { if (x.ok) im.src = `data:${x.mime || 'image/jpeg'};base64,${x.b64}`; }); });
+    uiDialog({ msg: `${s.sid} ${s.name} · 올린 사진 ${r.photos.length}장`, body: box, wide: true, cancel: false, ok: '닫기' });
+  }
+  $('bPaper').onclick = async () => { if (await uiConfirm('용지를 새로 채웠나요? 남은 용지를 처음부터 다시 셉니다.', '용지 채웠어요')) take(await api({ op: 't_refill', what: 'paper' }), '용지를 다시 셉니다.'); };
+  $('bRibbon').onclick = async () => { if (await uiConfirm('리본(잉크 카트리지)을 새것으로 바꿨나요? 남은 리본을 처음부터 다시 셉니다.', '리본 바꿨어요')) take(await api({ op: 't_refill', what: 'ribbon' }), '리본을 다시 셉니다.'); };
+  $('bTest').onclick = () => { const a = $('printArea'); a.innerHTML = '<div class="pg"><img src="frames/grad1.png" alt=""></div>'; const im = a.querySelector('img'); const go = () => window.print(); if (im.complete) go(); else im.onload = go; };
+  document.querySelectorAll('#openSeg button').forEach((b) => { b.onclick = async () => {
+    const open = b.dataset.o === '1'; if (open === T.st.cfg.open) return;
+    if (!open && !(await uiConfirm('인쇄를 잠깐 멈출까요? 멈춘 동안 태블릿에서 뽑을 수 없어요. (사진 올리기는 됩니다)', '잠깐 멈춤'))) return;
+    take(await api({ op: 't_open', open }), open ? '인쇄를 다시 받습니다.' : '인쇄를 멈췄어요.');
+  }; });
+  document.querySelectorAll('.set .inp').forEach((i) => i.addEventListener('input', () => { T.dirty = true; }));
+  $('bSave').onclick = async () => {
+    const btn = $('bSave'); btn.disabled = true; btn.textContent = '저장하는 중…';
+    const cfg = { relayUrl: $('cUrl').value.trim(), quota: $('cQuota').value, maxPhotos: $('cMax').value, total: $('cTotal').value, deleteOn: $('cDel').value, fit: $('cFit').value, paperSize: $('cPaper').value, ribbonSize: $('cRibbon').value };
+    if ($('cKey').value.trim()) cfg.relayKey = $('cKey').value.trim();
+    const r = await api({ op: 't_cfg', cfg });
+    btn.disabled = false; btn.textContent = '설정 저장';
+    if (!r.ok) { uiAlert(r.msg); return; }
+    T.dirty = false; const s = $('sCfg'); s.dataset.now = '1'; s.textContent = `저장됨 · ${r.savedAt} · 사진 창고: ${r.relayPing}`;
+    T.st = r; paint(); if (r.msg) uiAlert(r.msg);
+  };
+  $('bPurge').onclick = async () => {
+    const n = T.st.students.reduce((a, s) => a + s.up, 0);
+    const v = await uiPrompt(`올린 사진 ${n}장을 모두 지웁니다. 되돌릴 수 없어요.\n계속하려면 아래 칸에 «지우기»라고 적어 주세요.`, { ok: '모두 지우기', danger: true, placeholder: '지우기' });
+    if (v === null) return;
+    if (v.trim() !== '지우기') { toast('«지우기»라고 적어야 지워집니다.'); return; }
+    const r = await api({ op: 't_purge', confirm: '지우기' });
+    if (take(r)) $('sPurge').textContent = `지움 · ${r.savedAt} · ${r.msg}`;
+  };
+  $('bCsv').onclick = () => {
+    const esc = (v) => '"' + String(v).replace(/"/g, '""') + '"';
+    const rows = [['학번', '이름', '반', '올린 사진', '뽑은 장수', '뽑을 수 있는 장수', '마지막 인쇄']].concat(
+      T.st.students.slice().sort((a, b) => a.sid.localeCompare(b.sid)).map((s) => [s.sid, s.name, s.cls, s.up, s.pr, s.quota, s.last]));
+    const blob = new Blob(['\ufeff' + rows.map((r) => r.map(esc).join(',')).join('\r\n')], { type: 'text/csv' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `혜원네컷_인쇄기록_${String(T.st.at).slice(0, 10).replace(/\./g, '')}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  };
+  $('bReload').onclick = () => refresh(true);
+  $('bOut').onclick = () => { try { sessionStorage.removeItem('fourcut.teacher'); } catch (e) { /* 저장소를 못 쓰는 경우 */ } T.pw = ''; lock('나갔어요.'); };
+
+  // ---------- 들어오기 ----------
+  function lock(msg) { clearInterval(T.timer); $('main').hidden = true; $('openSeg').hidden = true; $('lock').hidden = false; $('lockMsg').textContent = msg || ''; $('lockBtn').hidden = !T.api; }
+  async function refresh(loud) {
+    if (!T.pw || document.hidden) return;
+    const r = await api({ op: 't_state' });
+    if (!r.ok) { if (/비밀번호|막혔/.test(r.msg || '')) lock(r.msg); else if (loud) toast(r.msg); return; }
+    T.st = r; paint(); if (loud) toast('새로 고쳤어요.');
+  }
+  async function enter(pw) {
+    T.pw = pw; $('lockMsg').textContent = '확인하고 있어요…'; $('lockBtn').hidden = true;
+    const r = await api({ op: 't_state' });
+    if (!r.ok) { T.pw = ''; lock(r.msg); return; }
+    try { sessionStorage.setItem('fourcut.teacher', pw); } catch (e) { /* 저장소를 못 쓰는 경우 */ }
+    T.st = r; paint(); clearInterval(T.timer); T.timer = setInterval(() => refresh(false), 15000);
+  }
+  $('lockBtn').onclick = async () => { const v = await uiPrompt('교사용 비밀번호를 넣어 주세요.', { input: 'password', ok: '들어가기' }); if (v) enter(v); };
+  async function boot() {
+    let g = null;
+    try { const j = await (await fetch('schedule.json?t=' + Date.now(), { cache: 'no-store' })).json(); g = j.grad || null; } catch (e) { g = null; }
+    g = Object.assign({}, g || {});
+    if (LOCALHOST && QS.get('api')) g.api = QS.get('api');
+    T.grad = g; if (g.title) $('evTitle').textContent = g.title + ' · 교사용';
+    if (!g.api) { lock('아직 서버 주소가 연결되지 않았어요. (schedule.json 의 grad.api)'); return; }
+    T.api = g.api;
+    let saved = ''; try { saved = sessionStorage.getItem('fourcut.teacher') || ''; } catch (e) { saved = ''; }
+    if (saved) enter(saved); else { lock('교사만 들어올 수 있어요.'); }
+  }
+  boot();
+  window.__teacher = { T };  // 테스트용
+})();
+</script>
+</body>
+</html>
